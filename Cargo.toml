@@ -1,5 +1,5 @@
 [package]
-name = "leptos_kick"
+name = "leptos_wordle"
 version = "0.1.0"
 edition = "2021"
 

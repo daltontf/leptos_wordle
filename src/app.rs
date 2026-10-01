@@ -275,7 +275,7 @@ fn GuessWords(word: [char; 5]) -> impl IntoView {
                 }).collect_view()}
             </div>
             <div class="keyboard-row">
-                {vec!["Enter","Z","X","C","V","B","N","M","L","\u{232B}"].iter().map(|key| {
+                {vec!["Enter","Z","X","C","V","B","N","M","\u{232B}"].iter().map(|key| {
                     view! { <KeyboardKey key=key key_state_map=view_key_state_clone.clone() on_click=on_click.clone()/> }
                 }).collect_view()}
             </div>

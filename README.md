@@ -1,82 +1,69 @@
-<picture>
-    <source srcset="https://raw.githubusercontent.com/leptos-rs/leptos/main/docs/logos/Leptos_logo_Solid_White.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/leptos-rs/leptos/main/docs/logos/Leptos_logo_RGB.svg" alt="Leptos Logo">
-</picture>
+# Leptos Wordle
 
-# Leptos Axum Starter Template
+A [Wordle](https://www.nytimes.com/games/wordle/index.html) clone built with the [Leptos](https://github.com/leptos-rs/leptos) Rust web framework, server-rendered and hydrated via [Axum](https://github.com/tokio-rs/axum).
 
-This is a template for use with the [Leptos](https://github.com/leptos-rs/leptos) web framework and the [cargo-leptos](https://github.com/akesson/cargo-leptos) tool using [Axum](https://github.com/tokio-rs/axum).
+## How it plays
 
-## Creating your template repo
+- A random five-letter target word is chosen from `resources/target_words.txt` when the page loads.
+- Type letters (keyboard or on-screen keys) and press `Enter` to submit a guess.
+- Guesses are validated against the combined word list in `resources/legal_guesses.txt` and `resources/target_words.txt`; guesses not on either list are rejected with a "Not in word list" message.
+- After each valid guess, letters and the on-screen keyboard are colored:
+  - **Correct** — right letter, right position
+  - **In word** — right letter, wrong position
+  - **Not in word** — letter isn't in the target word
+- You have 6 guesses to find the word. A different success message is shown depending on which guess you win on, and the target word is revealed if you run out of guesses.
 
-If you don't have `cargo-leptos` installed you can install it with
+## Project structure
+
+- `src/app.rs` — all application logic and UI: game state (`AppState`), the on-screen keyboard, guess grid, and keyboard/click input handling.
+- `src/lib.rs` — client-side hydration entry point.
+- `src/main.rs` — Axum server entry point (SSR).
+- `resources/target_words.txt` — possible target (answer) words.
+- `resources/legal_guesses.txt` — additional words accepted as valid guesses.
+- `style/main.scss` — styling for the board and keyboard.
+- `public/` — static assets copied as-is into the site output.
+
+## Prerequisites
+
+This project uses [`cargo-leptos`](https://github.com/akesson/cargo-leptos), which requires Rust nightly, the `wasm32-unknown-unknown` target, and `sass`.
 
 ```bash
 cargo install cargo-leptos --locked
+rustup toolchain install nightly --allow-downgrade
+rustup target add wasm32-unknown-unknown
+npm install -g sass
 ```
 
-Then run
-```bash
-cargo leptos new --git https://github.com/leptos-rs/start-axum
-```
-
-to generate a new project template.
-
-```bash
-cd leptos_wordle
-```
-
-to go to your newly created project.
-Feel free to explore the project structure, but the best place to start with your application code is in `src/app.rs`.
-Additionally, Cargo.toml may need updating as new versions of the dependencies are released, especially if things are not working after a `cargo update`.
-
-## Running your project
+## Running locally
 
 ```bash
 cargo leptos watch
 ```
 
-## Installing Additional Tools
+Then open http://127.0.0.1:3000 in your browser. The app rebuilds and reloads automatically as you edit source files.
 
-By default, `cargo-leptos` uses `nightly` Rust, `cargo-generate`, and `sass`. If you run into any trouble, you may need to install one or more of these tools.
+## Building for release
 
-1. `rustup toolchain install nightly --allow-downgrade` - make sure you have Rust nightly
-2. `rustup target add wasm32-unknown-unknown` - add the ability to compile Rust to WebAssembly
-3. `cargo install cargo-generate` - install `cargo-generate` binary (should be installed automatically in future)
-4. `npm install -g sass` - install `dart-sass` (should be optional in future
-5. Run `npm install` in end2end subdirectory before test
-
-## Compiling for Release
 ```bash
 cargo leptos build --release
 ```
 
-Will generate your server binary in target/release and your site package in target/site
+This produces the server binary in `target/release` and the site assets (JS/WASM/CSS) in `target/site`.
 
-## Testing Your Project
-```bash
-cargo leptos end-to-end
-```
+## Deploying
 
-```bash
-cargo leptos end-to-end --release
-```
+After `cargo leptos build --release`, copy the following to your server:
 
-Cargo-leptos uses Playwright as the end-to-end test tool.
-Tests are located in end2end/tests directory.
+1. The server binary from `target/release`
+2. The `target/site` directory (renamed/placed as `site` next to the binary)
 
-## Executing a Server on a Remote Machine Without the Toolchain
-After running a `cargo leptos build --release` the minimum files needed are:
-
-1. The server binary located in `target/server/release`
-2. The `site` directory and all files within located in `target/site`
-
-Copy these files to your remote server. The directory structure should be:
 ```text
-leptos_wordle
-site/
+leptos_wordle   (server binary)
+site/           (static assets)
 ```
-Set the following environment variables (updating for your project as needed):
+
+Set the environment variables the server expects, then run the binary:
+
 ```sh
 export LEPTOS_OUTPUT_NAME="leptos_wordle"
 export LEPTOS_SITE_ROOT="site"
@@ -84,8 +71,7 @@ export LEPTOS_SITE_PKG_DIR="pkg"
 export LEPTOS_SITE_ADDR="127.0.0.1:3000"
 export LEPTOS_RELOAD_PORT="3001"
 ```
-Finally, run the server binary.
 
-## Licensing
+## License
 
-This template itself is released under the Unlicense. You should replace the LICENSE for your own application with an appropriate license if you plan to release it publicly.
+This project is released under the Unlicense — see [LICENSE](LICENSE).
